@@ -5,6 +5,7 @@ A small desktop study app that answers questions about a document you upload, us
 ## Demo
 
 note_scout_demo.mp4
+https://github.com/user-attachments/assets/f0243c40-1275-40e3-8635-8e0aa6c67d0d
 
 ## Features
 
