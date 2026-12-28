@@ -1,4 +1,3 @@
-"""Ask My Notes in a small pop-up window. Run with: python app.py"""
 print("Tosin's LLM is loading and getting ready to answer questions...", flush=True)
 
 import tkinter as tk
@@ -9,18 +8,16 @@ from pathlib import Path
 import ollama
 from sentence_transformers import SentenceTransformer
 
-LLM = "llama3.2:1b"  # smaller and faster
+LLM = "llama3.2:1b" 
 TOP_K = 2
 MIN_SCORE = 0.3  # chunks scoring below this are treated as irrelevant
 NOT_FOUND = "I couldn't find that in your notes."
 
 # ---------- RAG ----------
 embedder = SentenceTransformer("all-MiniLM-L6-v2")
-chunks, chunk_vectors = [], None  # filled when you upload a file
-
+chunks, chunk_vectors = [], None 
 
 def read_doc(path):
-    """Old .doc files can only be read through Microsoft Word itself."""
     import pythoncom
     import win32com.client
 
@@ -36,7 +33,6 @@ def read_doc(path):
 
 
 def shape_text(shapes):
-    """Collect text from slide shapes, including tables and grouped shapes."""
     lines = []
     for shape in shapes:
         if shape.has_text_frame:
@@ -49,7 +45,6 @@ def shape_text(shapes):
 
 
 def read_ppt(path):
-    """Old .ppt files can only be read through Microsoft PowerPoint itself."""
     import pythoncom
     import win32com.client
 
@@ -128,8 +123,8 @@ def answer(question, partial):
     stream = ollama.chat(
         model=LLM,
         messages=[{"role": "user", "content": prompt}],
-        options={"temperature": 0, "num_predict": 150},  # keep answers short
-        keep_alive="30m",  # keep the model loaded between questions
+        options={"temperature": 0, "num_predict": 150},  
+        keep_alive="30m",  
         stream=True,
     )
     for piece in stream:
@@ -160,10 +155,10 @@ bar.pack(side="right", fill="y")
 chat.config(yscrollcommand=bar.set)
 chat.pack(side="left", fill="both", expand=True)
 
-messages = []  # each one is [who, text], so old questions stay on screen
+messages = []  
 worker = ThreadPoolExecutor(max_workers=1)
 busy = False
-attached = None  # (file, details) waiting to be sent with your next question
+attached = None
 
 
 def rounded(canvas, x1, y1, x2, y2, r, **style):
@@ -215,12 +210,11 @@ def details(path):
                 count = len(pdf.pages)
             return f"{count} page" + ("" if count == 1 else "s")
         except Exception:
-            pass  # the real error is shown when the file is sent
+            pass  
     return f"{path.suffix[1:].upper()} document"
 
 
 def card(canvas, x, y, path, info, tags=()):
-    """A file card: little page icon, file name and details."""
     rounded(canvas, x, y, x+240, y+56, 12, fill=BUBBLE, outline=BUBBLE, tags=tags)
     canvas.create_rectangle(x+10, y+8, x+42, y+48, fill="white", outline="#cccccc", tags=tags)
     for line in range(y+16, y+44, 6):
@@ -286,7 +280,6 @@ def release(event):
 
 
 def update_hint(*args):
-    """Show the placeholder only while the input box is empty."""
     if typed.get():
         hint.place_forget()
     else:
@@ -296,7 +289,7 @@ def update_hint(*args):
 def check(job, partial, shown=0):
     global busy
     if not job.done():
-        if len(partial) > shown:  # new words have arrived
+        if len(partial) > shown:
             shown = len(partial)
             messages[-1][1] = "".join(partial)
             draw_chat()
@@ -356,7 +349,7 @@ def ask(event=None):
         draw_chat()
         return
     busy = True
-    messages.append(["llm", "Thinking…"])
+    messages.append(["llm", "Answering your question…"])
     draw_bottom()
     draw_chat()
     partial = []
@@ -370,7 +363,6 @@ def scroll(event):
 
 
 def red_frame():
-    """Colour the title bar and border red (Windows 11 only)."""
     try:
         from ctypes import byref, c_int, sizeof, windll
         root.update()
@@ -379,7 +371,7 @@ def red_frame():
         for part, colour in ((34, 0x040482), (35, 0x040482), (36, 0xFFFFFF)):
             windll.dwmapi.DwmSetWindowAttribute(window, part, byref(c_int(colour)), sizeof(c_int))
     except (ImportError, AttributeError, OSError):
-        pass  # not Windows, so keep the normal frame
+        pass 
 
 
 typed = tk.StringVar()
@@ -404,5 +396,5 @@ root.bind("<Up>", lambda event: chat.yview_scroll(-3, "units"))
 root.bind("<Down>", lambda event: chat.yview_scroll(3, "units"))
 red_frame()
 entry.focus()
-worker.submit(ollama.generate, model=LLM, keep_alive="30m")  # load the model early
+worker.submit(ollama.generate, model=LLM, keep_alive="30m") 
 root.mainloop()
